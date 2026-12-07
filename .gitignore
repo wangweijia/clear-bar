@@ -1,0 +1,28 @@
+# macOS
+.DS_Store
+._*
+
+# Build artifacts
+build/
+.build/
+DerivedData/
+*.app
+*.dSYM
+*.dSYM.zip
+
+# Xcode user-specific state
+xcuserdata/
+*.xcuserdata
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+*.moved-aside
+
+# Local signing & personal overrides
+Makefile.local
+Local.xcconfig
+
+# AI
+AGENTS.md
+CLAUDE.md
+.agents/
