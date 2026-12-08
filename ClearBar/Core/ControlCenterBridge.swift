@@ -1,10 +1,12 @@
 import AppKit
+import Darwin
 import Foundation
 import os
 
 enum AllowListError: LocalizedError, Sendable {
     case fullDiskAccessRequired(String)
     case commandFailed(String)
+    case reloadFailed(String)
     case invalidPlistFormat(String)
     case bundleNotFound(String)
 
@@ -14,6 +16,8 @@ enum AllowListError: LocalizedError, Sendable {
             return L10n.string("Could not read Menu Bar settings (\(detail)). Grant Full Disk Access and relaunch ClearBar.")
         case .commandFailed(let detail):
             return L10n.string("Failed to update settings: \(detail)")
+        case .reloadFailed(let detail):
+            return L10n.string("Could not reload the menu bar: \(detail)")
         case .invalidPlistFormat(let detail):
             return L10n.string("Invalid Control Center settings format: \(detail)")
         case .bundleNotFound(let bundleID):
@@ -275,13 +279,36 @@ nonisolated struct ControlCenterAllowList: Sendable {
         log("removeEntry(\(key)): defaults import exited 0")
     }
 
-    static func reloadMenuBarAgent() {
+    static func reloadMenuBar() throws {
+        let agentName: String
+        if #available(macOS 27, *) {
+            agentName = "MenuBarAgent"
+        } else {
+            agentName = "ControlCenter"
+        }
+
         let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/killall")
-        process.arguments = ["MenuBarAgent"]
-        try? process.run()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/pgrep")
+        process.arguments = ["-x", "-u", String(geteuid()), agentName]
+        let output = Pipe()
+        process.standardOutput = output
+        do {
+            try process.run()
+        } catch {
+            throw AllowListError.reloadFailed(error.localizedDescription)
+        }
+        let data = output.fileHandleForReading.readDataToEndOfFile()
         process.waitUntilExit()
-        log("reloadMenuBarAgent: exit=\(process.terminationStatus)")
+
+        let matches = String(decoding: data, as: UTF8.self).split(whereSeparator: \.isNewline)
+        guard process.terminationStatus == 0, matches.count == 1,
+              let pid = pid_t(matches[0]), pid > 0 else {
+            throw AllowListError.reloadFailed(L10n.string("Could not identify a single running \(agentName) process."))
+        }
+        guard kill(pid, SIGTERM) == 0 else {
+            let error = POSIXErrorCode(rawValue: errno).map { POSIXError($0).localizedDescription }
+            throw AllowListError.reloadFailed(error ?? agentName)
+        }
     }
 
     // MARK: - Private Helpers

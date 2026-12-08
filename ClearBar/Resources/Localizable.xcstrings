@@ -331,6 +331,26 @@
         }
       }
     },
+    "Could not identify a single running %@ process.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法确定唯一正在运行的 %@ 进程。"
+          }
+        }
+      }
+    },
+    "Could not reload the menu bar: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法重载菜单栏：%@"
+          }
+        }
+      }
+    },
     "Failed to update settings: %@": {
       "localizations": {
         "zh-Hans": {

@@ -130,7 +130,7 @@ struct SettingsView: View {
                             Spacer(minLength: 8)
 
                             Button("Reload") {
-                                store.reloadMenuBarAgent()
+                                store.reloadMenuBar()
                             }
                             .buttonStyle(.bordered)
                             .controlSize(.small)
@@ -138,6 +138,15 @@ struct SettingsView: View {
                         .padding(.horizontal, 12)
                         .padding(.vertical, 8)
                         .frame(minHeight: 38)
+
+                        if let error = store.menuBarReloadError {
+                            Text(verbatim: error)
+                                .font(.system(size: 11))
+                                .foregroundStyle(.red)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, 12)
+                                .padding(.bottom, 8)
+                        }
 
                         HairlineDivider().padding(.leading, 40)
 

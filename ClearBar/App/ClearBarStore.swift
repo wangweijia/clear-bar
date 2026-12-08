@@ -22,6 +22,7 @@ final class ClearBarStore {
     var rehideDeadlines: [String: Date] = [:]
     var busyBundleID: String?
     var errorMessage: String?
+    var menuBarReloadError: String?
 
     var hasFullDiskAccess: Bool = false
     var filterMode: AppFilterMode = .hidden
@@ -517,7 +518,7 @@ final class ClearBarStore {
         fixAndRelaunch(item)
     }
 
-    /// 一键修复路径错绑：退出目标应用 -> 清除旧系统记录并重载 MenuBarAgent -> 重新打开目标应用完成新路径注册
+    /// 一键修复路径错绑：退出目标应用 -> 清除旧系统记录并重载菜单栏 -> 重新打开目标应用完成新路径注册
     func fixAndRelaunch(_ item: TrackedAppItem) {
         guard busyBundleID == nil else { return }
         busyBundleID = item.bundleID
@@ -540,8 +541,14 @@ final class ClearBarStore {
 
                 try await Task.detached(priority: .userInitiated) {
                     try ControlCenterAllowList.removeEntry(for: key)
-                    ControlCenterAllowList.reloadMenuBarAgent()
                 }.value
+
+                var reloadError: String?
+                do {
+                    try await reloadSystemMenuBar()
+                } catch {
+                    reloadError = error.localizedDescription
+                }
 
                 cancelRehide(for: key)
                 temporarilyShownBundleIDs.remove(key)
@@ -555,6 +562,9 @@ final class ClearBarStore {
 
                 try? await Task.sleep(for: .milliseconds(600))
                 refresh()
+                if let reloadError {
+                    errorMessage = reloadError
+                }
             } catch {
                 errorMessage = error.localizedDescription
             }
@@ -596,10 +606,21 @@ final class ClearBarStore {
         NSApplication.shared.terminate(nil)
     }
 
-    func reloadMenuBarAgent() {
-        Task.detached(priority: .userInitiated) {
-            ControlCenterAllowList.reloadMenuBarAgent()
+    func reloadMenuBar() {
+        menuBarReloadError = nil
+        Task {
+            do {
+                try await reloadSystemMenuBar()
+            } catch {
+                menuBarReloadError = error.localizedDescription
+            }
         }
+    }
+
+    private func reloadSystemMenuBar() async throws {
+        try await Task.detached(priority: .userInitiated) {
+            try ControlCenterAllowList.reloadMenuBar()
+        }.value
     }
 
     // MARK: - Settings Shortcuts

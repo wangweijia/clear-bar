@@ -1,8 +1,8 @@
 <div align="center">
   <img src="assets/logo.svg" alt="ClearBar Logo" width="112" height="112" />
   <h1>ClearBar</h1>
-  <p><strong>A lightweight remote for macOS 27's native menu bar switches.</strong></p>
-  <p>macOS 27+ · Zero Screen Recording · Zero Accessibility · No Background Daemon · MIT</p>
+  <p><strong>A lightweight remote for native macOS menu bar switches.</strong></p>
+  <p>macOS 26+ · Zero Screen Recording · Zero Accessibility · No Background Daemon · MIT</p>
 </div>
 
 ## Features
@@ -34,6 +34,7 @@ make clean    # Remove build artifacts
 
 ClearBar only needs **Full Disk Access** to read and update macOS's native Control Center menu bar list (`group.com.apple.controlcenter.plist`, verified on macOS 27.0). That file uses an undocumented format, so future macOS versions may break compatibility.
 
+- **Reload Menu Bar:** Restarting the menu bar briefly refreshes system icons. ClearBar restarts `ControlCenter` on macOS 26 and `MenuBarAgent` on macOS 27.
 - **Distribution:** Because it accesses a protected Group Container outside the App Sandbox, ClearBar is distributed directly via Developer ID rather than the Mac App Store.
 - **What it changes:** Normally only the `isAllowed` switch of existing entries. The sole exception is **Fix**, which deletes the single mismatched record you confirmed.
 - **Backup:** Before its first edit, ClearBar saves a one-time snapshot of the original plist to `~/Library/Application Support/ClearBar/controlcenter-backup.plist`. It is not refreshed afterwards, so it may not match a newer macOS version.
